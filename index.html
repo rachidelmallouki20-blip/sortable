@@ -1,28 +1,58 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sortable Heroes</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<h2>Superheroes</h2>
+<div class="controls">
 
-<input type="text" id="search" placeholder="Search by name">
+    <input
+        type="text"
+        id="search"
+        placeholder="Search hero..."
+    >
 
-<select id="pageSize">
-    <option>10</option>
-    <option selected>20</option>
-    <option>50</option>
-    <option>100</option>
-    <option value="all">All</option>
-</select>
+    <select id="page-size">
+        <option value="10">10</option>
+        <option value="20" selected>20</option>
+        <option value="50">50</option>
+        <option value="100">100</option>
+        <option value="all">All</option>
+    </select>
 
-<table border="1">
-    <thead id="head"></thead>
-    <tbody id="body"></tbody>
+</div>
+
+<table id="heroes-table">
+    <thead>
+        <tr>
+            <th>Image</th>
+            <th data-column="name">Name</th>
+            <th data-column="fullName">Full Name</th>
+            <th data-column="power">Power</th>
+            <th data-column="race">Race</th>
+            <th data-column="gender">Gender</th>
+            <th data-column="height">Height</th>
+            <th data-column="weight">Weight</th>
+            <th data-column="placeOfBirth">Place of Birth</th>
+            <th data-column="alignment">Alignment</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
 </table>
+
+<div class="pagination">
+
+    <button id="prev">Previous</button>
+
+    <span id="page-number">Page 1</span>
+
+    <button id="next">Next</button>
+
+</div>
 
 <script src="sortable.js"></script>
 

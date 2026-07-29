@@ -1,97 +1,270 @@
-const url = "https://rawcdn.githack.com/akabab/superhero-api/0.2.0/api/all.json";
+const tbody = document.querySelector("#heroes-table tbody");
 
 let heroes = [];
-let fheroes = [];
-let sortColumn = 1;
-let asc = true;
+let filteredHeroes = [];
 
-fetch(url)
-.then(function(res){
-    return res.json()
-})
-.then(data => {
-    heroes = data;
-    fheroes = heroes;
-    render();
-});
+let currentPage = 1;
+let rowsPerPage = 20;
 
-const columns = [
-["Icon",h=>`<img src="${h.images.xs}">`],
-["Name",h=>h.name],
-["Full Name",h=>h.biography.fullName],
-["Intelligence",h=>h.powerstats.intelligence],
-["Strength",h=>h.powerstats.strength],
-["Speed",h=>h.powerstats.speed],
-["Durability",h=>h.powerstats.durability],
-["Power",h=>h.powerstats.power],
-["Combat",h=>h.powerstats.combat],
-["Race",h=>h.appearance.race],
-["Gender",h=>h.appearance.gender],
-["Height",h=>h.appearance.height[1]],
-["Weight",h=>h.appearance.weight[1]],
-["Birth",h=>h.biography.placeOfBirth],
-["Alignment",h=>h.biography.alignment]
-];
+let sortColumn = "name";
+let sortOrder = "asc";
+
+function loadHeroes() {
+
+    fetch("https://rawcdn.githack.com/akabab/superhero-api/0.2.0/api/all.json")
+        .then(function (response) {
+            return response.json();
+        })
+        .then(function (data) {
+            heroes = data;
+            filteredHeroes = data;
+            displayHeroes();
+        })
+}
+function displayHeroes() {
+    tbody.innerHTML = "";
+    let heroesToShow = paginateHeroes();
 
 
-function render(){
+    for (let i = 0; i < heroesToShow.length; i++) {
 
-const size=document.getElementById("pageSize").value;
+        let hero = heroesToShow[i];
 
-const head=document.getElementById("head");
-head.innerHTML="<tr>"+columns.map(c=>`<th>${c[0]}</th>`).join("")+"</tr>";
+        let row = document.createElement("tr");
 
-const body=document.getElementById("body");
 
-let list=[...fheroes];
+        row.innerHTML = `
+            <td>
+                <img src="${hero.images.xs}" alt="${hero.name}">
+            </td>
+            <td>${hero.name || ""}</td>
+            <td>${hero.biography.fullName || ""}</td>
+            <td>
+                Intelligence: ${hero.powerstats.intelligence || ""}<br>
+                Strength: ${hero.powerstats.strength || ""}<br>
+                Speed: ${hero.powerstats.speed || ""}<br>
+                Durability: ${hero.powerstats.durability || ""}<br>
+                Power: ${hero.powerstats.power || ""}<br>
+                Combat: ${hero.powerstats.combat || ""}
+            </td>
+            <td>${hero.appearance.race || ""}</td>
+            <td>${hero.appearance.gender || ""}</td>
+            <td>${hero.appearance.height[1] || ""}</td>
+            <td>${hero.appearance.weight[1] || ""}</td>
+            <td>${hero.biography.placeOfBirth || ""}</td>
+            <td>${hero.biography.alignment || ""}</td>
+        `;
 
-list.sort((a,b)=>{
-let x=a.name;
-let y=b.name;
-return asc?x.localeCompare(y):y.localeCompare(x);
-});
 
-if(size!="all") list=list.slice(0,+size);
+        tbody.appendChild(row);
 
-body.innerHTML=list.map(h=>`
-<tr>
-${columns.map(c=>`<td>${c[1](h)||""}</td>`).join("")}
-</tr>
-`).join("");
+    }
+
 }
 
 
-document.getElementById("search").oninput=e=>{
-const t=e.target.value.toLowerCase();
-
-fheroes=heroes.filter(h=>
-h.name.toLowerCase().includes(t)
-);
-
-render();
-};
-document.getElementById("pageSize").onchange=render;
 
 
-head.querySelectorAll("th").forEach((th,i)=>{
-th.onclick=()=>{
-sortColumn=i;
-asc=!asc;
-};
-});
+const searchInput = document.getElementById("search");
 
-list.sort((a,b)=>{
-let x=columns[sortColumn][1](a);
-let y=columns[sortColumn][1](b);
+function searchHeroes() {
 
-x=(x||"").toString();
-y=(y||"").toString();
+    let text = searchInput.value.toLowerCase();
 
-let nx=parseFloat(x);
-let ny=parseFloat(y);
 
-if(!isNaN(nx)&&!isNaN(ny))
-    return asc?nx-ny:ny-nx;
+    filteredHeroes = heroes.filter(function (hero) {
 
-return asc?x.localeCompare(y):y.localeCompare(x);
-});
+        return hero.name.toLowerCase().includes(text);
+
+    });
+
+
+    currentPage = 1;
+
+
+    displayHeroes();
+
+}
+searchInput.addEventListener("input", searchHeroes);
+
+
+const pageSize = document.getElementById("page-size");
+
+
+function changePageSize() {
+
+
+    if (pageSize.value === "all") {
+
+        rowsPerPage = filteredHeroes.length;
+
+    }
+
+    else {
+
+        rowsPerPage = Number(pageSize.value);
+
+    }
+
+
+    currentPage = 1;
+
+
+    displayHeroes();
+
+}
+
+
+pageSize.addEventListener("change", changePageSize);
+
+
+
+function paginateHeroes() {
+
+
+    let start = (currentPage - 1) * rowsPerPage;
+
+    let end = start + rowsPerPage;
+
+
+    return filteredHeroes.slice(start, end);
+
+}
+
+function getValue(hero, column) {
+
+
+    if (column === "name") {
+        return hero.name || "";
+    }
+
+
+    if (column === "fullName") {
+        return hero.biography.fullName || "";
+    }
+
+
+    if (column === "race") {
+        return hero.appearance.race || "";
+    }
+
+
+    if (column === "gender") {
+        return hero.appearance.gender || "";
+    }
+
+
+    if (column === "height") {
+        return hero.appearance.height[1] || "";
+    }
+
+
+    if (column === "weight") {
+        return hero.appearance.weight[1] || "";
+    }
+
+
+    if (column === "placeOfBirth") {
+        return hero.biography.placeOfBirth || "";
+    }
+
+
+    if (column === "alignment") {
+        return hero.biography.alignment || "";
+    }
+
+
+    if (column === "power") {
+        return hero.powerstats.power || "";
+    }
+    return "";
+
+}
+function sortHeroes(column) {
+    if (sortColumn === column) {
+
+        if (sortOrder === "asc") {
+
+            sortOrder = "desc";
+
+        }
+        else {
+            sortOrder = "asc";
+        }
+
+    }
+    else {
+        sortColumn = column;
+        sortOrder = "asc";
+
+    }
+
+
+
+    filteredHeroes.sort(function (a, b) {
+
+        let valueA = getValue(a, column);
+
+        let valueB = getValue(b, column);
+        if (valueA === "") {
+
+            return 1;
+
+        }
+
+        if (valueB === "") {
+
+            return -1;
+
+        }
+        let numberA = parseFloat(valueA);
+
+        let numberB = parseFloat(valueB);
+
+        if (!isNaN(numberA) && !isNaN(numberB)) {
+
+
+            if (sortOrder === "asc") {
+
+                return numberA - numberB;
+
+            }
+
+            else {
+
+                return numberB - numberA;
+            }
+        }
+        valueA = valueA.toString().toLowerCase();
+
+        valueB = valueB.toString().toLowerCase();
+        if (sortOrder === "asc") {
+
+            return valueA.localeCompare(valueB);
+
+        }
+
+        else {
+
+            return valueB.localeCompare(valueA);
+
+        }
+    });
+    currentPage = 1;
+    displayHeroes();
+
+}
+const headers = document.querySelectorAll("#heroes-table th");
+
+for (let i = 0; i < headers.length; i++) {
+
+    headers[i].addEventListener("click", function () {
+
+        let column = this.dataset.column;
+
+        if (column) {
+            sortHeroes(column);
+        }
+    });
+}
+loadHeroes();

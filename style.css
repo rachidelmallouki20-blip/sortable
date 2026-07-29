@@ -1,5 +1,5 @@
 body{
-    font-family: Arial;
+    font-family:Arial;
     padding:20px;
 }
 
@@ -15,8 +15,8 @@ th,td{
 }
 
 th{
-    cursor:pointer;
     background:#ddd;
+    cursor:pointer;
 }
 
 img{
